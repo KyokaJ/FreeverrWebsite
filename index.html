@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080a12" />
+  <title>YOUR GAME STUDIO</title>
+  <style>
+    :root {
+      --bg: #080a12;
+      --text: #f4f6ff;
+      --muted: #a8afc4;
+      --accent: #8b5cf6;
+      --accent2: #22d3ee;
+      --gradient-start: #ffffff;
+      --gradient-middle: #b9a4ff;
+      --gradient-end: #66e8ff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: var(--bg); font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      overflow-x: hidden;
+    }
+    #scene { position: absolute; top: 0; left: 0; width: 100%; z-index: -2; display: block; }
+    .wash {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 45%, transparent 0%, rgba(8,10,18,.18) 48%, rgba(8,10,18,.8) 100%),
+                  linear-gradient(180deg, rgba(8,10,18,.12), rgba(8,10,18,.62));
+    }
+    .topbar {
+      width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 26px 0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-size: 1rem; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+    .brand .second { color: var(--accent2); }
+    nav { display: flex; gap: 24px; }
+    nav a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; }
+    nav a:hover { color: white; }
+    main { min-height: calc(100vh - 90px); display: grid; place-items: center; padding: 50px 20px 100px; text-align: center; }
+    .hero { width: min(850px, 100%); }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px;
+      border: 1px solid rgba(255,255,255,.15); border-radius: 999px;
+      background: rgba(255,255,255,.055); color: #c8d2ee; font-size: .76rem;
+      letter-spacing: .14em; text-transform: uppercase; backdrop-filter: blur(12px);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 14px var(--accent2); }
+    h1 { margin: 24px 0 16px; font-size: clamp(3.2rem, 10vw, 7.2rem); line-height: .94; letter-spacing: -.075em; font-weight: 900; text-shadow: 0 8px 55px rgba(0,0,0,.35); }
+    h1 .gradient {
+      background: linear-gradient(100deg, var(--gradient-start) 8%, var(--gradient-middle) 48%, var(--gradient-end) 95%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .intro { max-width: 590px; margin: 0 auto; color: var(--muted); font-size: clamp(1rem, 2.2vw, 1.18rem); line-height: 1.75; }
+    .actions { margin-top: 34px; display: flex; flex-wrap: wrap; justify-content: center; gap: 13px; }
+    .btn {
+      min-width: 164px; padding: 14px 21px; border-radius: 12px; text-decoration: none; color: white;
+      font-weight: 750; font-size: .95rem; border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.075); backdrop-filter: blur(14px);
+      transition: transform .2s, border-color .2s, background .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.48); background: rgba(255,255,255,.13); }
+    .btn.primary { border: 0; color: #080a12; background: linear-gradient(100deg, var(--accent), var(--accent2)); box-shadow: 0 10px 35px rgba(139,92,246,.25); }
+    .btn.primary:hover { box-shadow: 0 14px 45px rgba(34,211,238,.25); }
+    .hint { margin-top: 62px; color: rgba(200,210,238,.55); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+    .knife-stage { min-height: 85vh; }
+    footer { text-align: center; color: rgba(200,210,238,.45); font-size: .75rem; letter-spacing: .06em; padding: 28px 12px 40px; }
+    @media (max-width: 600px) {
+      .topbar { padding: 20px 0; } nav { gap: 13px; } nav a { font-size: .8rem; }
+      .brand { font-size: .85rem; } .btn { width: min(300px, 100%); }
+      .knife-stage { min-height: 65vh; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+  <script src="Config/site-config.js"></script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="wash"></div>
+
+  <header class="topbar">
+    <div class="brand"><span id="brand-first">YOUR</span><span class="second" id="brand-second">STUDIO</span></div>
+    <nav id="navigation" aria-label="Main navigation"></nav>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="eyebrow"><span class="dot"></span><span id="eyebrow"></span></div>
+      <h1><span class="gradient" id="main-title-top"></span><br /><span id="main-title-bottom"></span></h1>
+      <p class="intro" id="description"></p>
+      <div class="actions" id="community">
+        <a class="btn primary" id="discord-link" target="_blank" rel="noopener noreferrer"></a>
+        <a class="btn" id="youtube-link" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <div class="hint" id="hint"></div>
+    </section>
+  </main>
+
+  <section class="knife-stage" aria-hidden="true"></section>
+
+  <footer>© <span id="year"></span> <span id="footer-name"></span> · <span id="footer-text"></span></footer>
+
+  <script>
+    (() => {
+      const c = window.SITE_CONFIG;
+      if (!c) {
+        document.body.innerHTML = '<p style="padding:24px;color:white">Could not load Config/site-config.js. Make sure the Config folder is beside index.html.</p>';
+        return;
+      }
+
+      document.title = c.pageTitle || c.siteName;
+      const root = document.documentElement;
+      root.style.setProperty('--bg', c.colors.background);
+      root.style.setProperty('--text', c.colors.text);
+      root.style.setProperty('--muted', c.colors.muted);
+      root.style.setProperty('--accent', c.colors.accent);
+      root.style.setProperty('--accent2', c.colors.accent2);
+      root.style.setProperty('--gradient-start', c.colors.gradientStart);
+      root.style.setProperty('--gradient-middle', c.colors.gradientMiddle);
+      root.style.setProperty('--gradient-end', c.colors.gradientEnd);
+
+      const setText = (id, value) => document.getElementById(id).textContent = value || '';
+      setText('brand-first', c.brandFirstPart);
+      setText('brand-second', c.brandSecondPart);
+      setText('eyebrow', c.eyebrow);
+      setText('main-title-top', c.mainTitleTop);
+      setText('main-title-bottom', c.mainTitleBottom);
+      setText('description', c.description);
+      setText('hint', c.hint);
+      setText('footer-name', c.siteName);
+      setText('footer-text', c.footerText);
+      setText('year', c.copyrightYear === 'auto' ? new Date().getFullYear() : c.copyrightYear);
+
+      function setupLink(id, item) {
+        const a = document.getElementById(id);
+        a.textContent = (item.text || 'Open link') + ' ↗';
+        a.href = item.url || '#';
+      }
+      setupLink('discord-link', c.discord);
+      setupLink('youtube-link', c.youtube);
+
+      const nav = document.getElementById('navigation');
+      (c.navigation || []).forEach(item => {
+        const a = document.createElement('a');
+        a.textContent = item.text;
+        a.href = item.url;
+        nav.appendChild(a);
+      });
+
+      // ------------------------------------------------------------------
+      // Reactive particle background, shaped like a combat knife.
+      // The silhouette below (KNIFE_PATH) is a stylized outline in a local
+      // 100 x 300 coordinate box: tip at the top, crossguard, ridged grip,
+      // rounded pommel at the bottom. It's filled on an offscreen canvas
+      // and sampled for particle target points, so the whole field reads
+      // as a knife while every particle still reacts to the cursor.
+      // ------------------------------------------------------------------
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      const cfg = c.background;
+      let width, height, dpr, particles = [];
+      const pointer = { x: -1000, y: -1000, active: false };
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const KNIFE_PATH = [
+        [50, 2],
+        [63, 36], [58, 66], [53, 90],
+        [75, 93], [71, 103], [61, 105],
+        [64, 118], [58, 128], [64, 138], [58, 148], [64, 158], [58, 168],
+        [64, 178], [58, 188], [64, 198], [58, 208], [64, 218], [58, 228],
+        [61, 242], [69, 256],
+        [61, 268], [50, 272], [39, 268],
+        [31, 256], [39, 242],
+        [36, 228], [42, 218], [36, 208], [42, 198], [36, 188], [42, 178],
+        [36, 168], [42, 158], [36, 148], [42, 138], [36, 128], [42, 118],
+        [39, 105], [29, 103], [25, 93],
+        [47, 90], [42, 66], [37, 36]
+      ];
+      const LOCAL_W = 100, LOCAL_H = 300;
+      const LOCAL_CX = 50, LOCAL_CY = 150;
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      // Fill the knife path on an offscreen canvas and sample `count`
+      // interior points, returned as {bx, by} offsets from the shape's
+      // own center, scaled so the knife is `targetHeight` px tall.
+      function buildKnifeTargets(count, targetHeight) {
+        const res = 3;
+        const offW = LOCAL_W * res, offH = LOCAL_H * res;
+        const off = document.createElement('canvas');
+        off.width = offW; off.height = offH;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#fff';
+        octx.beginPath();
+        KNIFE_PATH.forEach(([x, y], i) => {
+          if (i === 0) octx.moveTo(x * res, y * res);
+          else octx.lineTo(x * res, y * res);
+        });
+        octx.closePath();
+        octx.fill();
+
+        const data = octx.getImageData(0, 0, offW, offH).data;
+        const pts = [];
+        for (let y = 0; y < offH; y += 2) {
+          for (let x = 0; x < offW; x += 2) {
+            if (data[(y * offW + x) * 4 + 3] > 128) pts.push([x / res, y / res]);
+          }
+        }
+        shuffle(pts);
+
+        const scale = targetHeight / LOCAL_H;
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          const p = pts[i % pts.length];
+          out.push({
+            bx: (p[0] - LOCAL_CX) * scale,
+            by: (p[1] - LOCAL_CY) * scale
+          });
+        }
+        return out;
+      }
+
+      // The canvas covers the whole scrollable page (not just one screen),
+      // so the knife can live further down, clear of the hero text, and
+      // simply scrolls into view like any other part of the page.
+      let docHeight = 0, shapeCenterY = 0;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        docHeight = Math.max(document.documentElement.scrollHeight, window.innerHeight);
+        height = docHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Rest the knife in the dedicated section below the hero, not
+        // behind the headline/body copy.
+        const stage = document.querySelector('.knife-stage');
+        shapeCenterY = stage
+          ? stage.offsetTop + stage.offsetHeight * 0.5
+          : docHeight * 0.62;
+
+        const viewportMin = Math.min(width, window.innerHeight);
+        const count = Math.min(cfg.particleCount, Math.floor(width * height / cfg.particleDensity));
+        const shapeHeight = viewportMin * (cfg.shapeHeightRatio || 0.55);
+        const targets = buildKnifeTargets(count, shapeHeight);
+
+        particles = Array.from({ length: count }, (_, i) => ({
+          x: Math.random() * width, y: Math.random() * height,
+          vx: 0, vy: 0,
+          bx: targets[i].bx, by: targets[i].by,
+          r: Math.random() * (cfg.particleSizeMax - cfg.particleSizeMin) + cfg.particleSizeMin,
+          hue: Math.random() > .5 ? 190 : 260
+        }));
+      }
+      window.addEventListener('pointermove', e => {
+        // Convert viewport-relative coordinates to the canvas's own
+        // document-length coordinate space.
+        pointer.x = e.clientX + window.scrollX;
+        pointer.y = e.clientY + window.scrollY;
+        pointer.active = true;
+      });
+      window.addEventListener('pointerleave', () => pointer.active = false);
+      window.addEventListener('resize', resize);
+      // Fonts/content can reflow the page slightly after first paint;
+      // re-measure once things settle so the canvas height stays accurate.
+      window.addEventListener('load', () => setTimeout(resize, 250));
+
+      let rotationAngle = 0;
+      const rotationSpeed = cfg.rotationSpeed ?? 0.0015; // radians per frame
+
+      function draw() {
+        const scrollY = window.scrollY;
+        ctx.clearRect(0, 0, width, height);
+
+        const gx = pointer.active ? pointer.x : width * .5;
+        const gy = pointer.active ? pointer.y : scrollY + window.innerHeight * .45;
+        const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(width, window.innerHeight) * .62);
+        glow.addColorStop(0, `rgba(82, 65, 155, ${cfg.glowOpacity})`);
+        glow.addColorStop(.45, 'rgba(18, 95, 125, .09)');
+        glow.addColorStop(1, 'rgba(8, 10, 18, 0)');
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
+
+        if (cfg.animate && !reducedMotion) rotationAngle += rotationSpeed;
+        const cosA = Math.cos(rotationAngle), sinA = Math.sin(rotationAngle);
+        const shapeCX = width * .5, shapeCY = shapeCenterY;
+
+        for (const p of particles) {
+          const ox = shapeCX + (p.bx * cosA - p.by * sinA);
+          const oy = shapeCY + (p.bx * sinA + p.by * cosA);
+
+          if (pointer.active && cfg.animate && !reducedMotion) {
+            const dx = p.x - pointer.x, dy = p.y - pointer.y;
+            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            if (dist < cfg.interactionRadius) {
+              const force = (cfg.interactionRadius - dist) / cfg.interactionRadius;
+              p.vx += (dx / dist) * force * cfg.interactionStrength;
+              p.vy += (dy / dist) * force * cfg.interactionStrength;
+            }
+          }
+          p.vx += (ox - p.x) * .0018;
+          p.vy += (oy - p.y) * .0018;
+          p.vx *= .965; p.vy *= .965;
+          if (cfg.animate && !reducedMotion) { p.x += p.vx; p.y += p.vy; }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${p.hue}, 90%, 75%, .72)`;
+          ctx.shadowBlur = cfg.particleGlow;
+          ctx.shadowColor = `hsla(${p.hue}, 90%, 70%, .8)`;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        requestAnimationFrame(draw);
+      }
+      resize();
+      draw();
+    })();
+  </script>
+</body>
+</html>
