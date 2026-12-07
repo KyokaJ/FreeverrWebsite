@@ -31,6 +31,7 @@ window.SITE_CONFIG = {
   // NAVIGATION
   navigation: [
     { text: "Home", url: "#home" },
+    { text: "Games", url: "#games" },
     { text: "Community", url: "#community" }
   ],
 
